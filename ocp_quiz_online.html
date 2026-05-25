@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCP Quiz – Summer Camp 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --teal:#00b9a8;--navy:#0a2540;--green:#1d7a4f;--green2:#25a066;
+  --gold:#f5a623;--sand:#f2ede4;--white:#ffffff;
+  --red:#e63946;--sky:#48cae4;
+}
+body{font-family:'Tajawal',sans-serif;background:var(--navy);color:var(--white);direction:rtl;}
+#root{width:100%;min-height:100vh;}
+
+/* SETUP SCREEN */
+#setup-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;gap:16px;background:var(--navy);}
+.setup-logo{text-align:center;margin-bottom:8px;}
+.setup-logo .ocp-badge{display:inline-flex;align-items:center;gap:10px;background:var(--green);border-radius:16px;padding:10px 22px;margin-bottom:12px;}
+.setup-logo .ocp-badge span{font-size:16px;font-weight:900;color:#fff;letter-spacing:1px;}
+.setup-logo h1{font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--white);line-height:1;}
+.setup-logo p{font-size:13px;color:rgba(255,255,255,.55);margin-top:4px;}
+.setup-logo .gold-text{font-size:11px;color:var(--gold);margin-top:6px;letter-spacing:1px;}
+
+.setup-box{background:rgba(255,255,255,.07);border-radius:20px;padding:24px;width:100%;max-width:480px;}
+.setup-box h2{font-size:16px;font-weight:900;color:var(--gold);margin-bottom:14px;text-align:center;}
+.setup-input{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:'Tajawal',sans-serif;font-size:15px;margin-bottom:12px;}
+.setup-input:focus{outline:none;border-color:var(--gold);}
+.setup-input::placeholder{color:rgba(255,255,255,.35);}
+.setup-btn{width:100%;padding:14px;border:none;border-radius:14px;font-family:'Tajawal',sans-serif;font-size:16px;font-weight:900;cursor:pointer;transition:transform .1s;margin-bottom:8px;}
+.setup-btn:active{transform:scale(.97);}
+.setup-btn.primary{background:var(--gold);color:var(--navy);}
+.setup-btn.secondary{background:rgba(255,255,255,.1);color:#fff;}
+.setup-note{font-size:11px;color:rgba(255,255,255,.35);text-align:center;line-height:1.7;}
+
+/* MODE SELECT */
+#mode-select{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;gap:20px;background:var(--navy);}
+.mode-room-badge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 20px;text-align:center;}
+.mode-room-badge .room-id{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--gold);letter-spacing:4px;}
+.mode-room-badge .room-lbl{font-size:11px;color:rgba(255,255,255,.45);}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:560px;}
+.mode-card{background:#fff;border-radius:20px;padding:24px 18px;cursor:pointer;text-align:center;transition:transform .1s;}
+.mode-card:active{transform:scale(.97);}
+.mode-card .mc-icon{font-size:42px;margin-bottom:10px;}
+.mode-card h3{font-size:17px;font-weight:900;color:var(--navy);margin-bottom:4px;}
+.mode-card p{font-size:12px;color:#666;line-height:1.4;}
+.mode-card.host{background:linear-gradient(135deg,var(--navy),#1a3f6e);}
+.mode-card.host h3,.mode-card.host p{color:#fff;}
+.mode-card.host p{color:rgba(255,255,255,.7);}
+.mode-card.team1{border-top:5px solid #e63946;}
+.mode-card.team2{border-top:5px solid #f5a623;}
+.mode-card.team3{border-top:5px solid #00b9a8;}
+.mode-note{font-size:11px;color:rgba(255,255,255,.4);text-align:center;max-width:400px;line-height:1.6;}
+
+/* CONNECTING OVERLAY */
+#connecting{display:none;position:fixed;inset:0;background:rgba(10,37,64,.95);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.conn-text{font-size:15px;color:rgba(255,255,255,.7);}
+
+/* HOST DASHBOARD */
+#host-view{display:none;flex-direction:column;min-height:100vh;}
+.host-header{background:var(--green);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.host-header .logo-row{display:flex;align-items:center;gap:10px;}
+.host-header .ocp-dot{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;}
+.host-header h2{font-size:18px;font-weight:900;color:#fff;}
+.host-header .status-pill{background:rgba(255,255,255,.2);color:#fff;font-size:12px;padding:4px 12px;border-radius:20px;}
+.host-room-chip{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);letter-spacing:2px;background:rgba(0,0,0,.2);padding:4px 12px;border-radius:8px;}
+
+.scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 14px 0;}
+.team-score-card{border-radius:16px;padding:14px 12px;text-align:center;}
+.team-score-card.t1{background:var(--red);}
+.team-score-card.t2{background:var(--gold);}
+.team-score-card.t3{background:var(--teal);}
+.tsc-name{font-size:13px;font-weight:700;color:#fff;opacity:.85;}
+.tsc-pts{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;line-height:1.1;}
+.tsc-correct{font-size:11px;color:rgba(255,255,255,.7);}
+.tsc-status{font-size:11px;margin-top:4px;padding:2px 8px;border-radius:10px;display:inline-block;}
+.tsc-status.answered{background:rgba(255,255,255,.3);color:#fff;}
+.tsc-status.waiting{background:rgba(0,0,0,.2);color:rgba(255,255,255,.6);}
+
+.host-q-panel{background:rgba(255,255,255,.06);margin:14px;border-radius:16px;padding:16px;}
+.host-q-panel .q-num{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px;}
+.host-q-panel .q-txt{font-size:17px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:10px;}
+.answer-reveal{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--gold);font-weight:700;}
+
+.host-controls{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.host-btn{padding:14px;border:none;border-radius:14px;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s;}
+.host-btn:active{transform:scale(.97);}
+.host-btn.primary{background:var(--gold);color:var(--navy);}
+.host-btn.secondary{background:rgba(255,255,255,.12);color:#fff;}
+.host-btn.danger{background:var(--red);color:#fff;}
+.host-btn.success{background:var(--green2);color:#fff;}
+.host-btn:disabled{opacity:.4;cursor:default;}
+
+.host-log{margin:0 14px 14px;background:rgba(255,255,255,.04);border-radius:12px;padding:12px;max-height:160px;overflow-y:auto;}
+.log-item{font-size:12px;color:rgba(255,255,255,.6);padding:4px 0;border-bottom:0.5px solid rgba(255,255,255,.06);}
+.log-item:last-child{border:none;}
+.log-item .hi{color:var(--gold);font-weight:700;}
+
+/* TEAM VIEW */
+#team-view{display:none;flex-direction:column;min-height:100vh;background:var(--navy);}
+.team-header{padding:16px 16px 12px;text-align:center;}
+.team-badge{display:inline-block;padding:6px 20px;border-radius:20px;font-size:14px;font-weight:900;color:#fff;margin-bottom:8px;}
+.team-badge.t1{background:var(--red);}
+.team-badge.t2{background:var(--gold);color:var(--navy);}
+.team-badge.t3{background:var(--teal);color:var(--navy);}
+.team-name-big{font-size:26px;font-weight:900;color:#fff;}
+.team-pts-row{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-top:4px;}
+.team-pts-row .pts{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--gold);}
+.team-pts-row .lbl{font-size:13px;color:rgba(255,255,255,.6);}
+
+.q-card{background:#fff;border-radius:20px;margin:0 14px 14px;padding:20px 18px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.q-card .q-emoji{font-size:34px;margin-bottom:10px;}
+.q-card .q-text{font-size:17px;font-weight:700;color:var(--navy);line-height:1.4;}
+.q-card .q-num{font-size:12px;color:#999;margin-bottom:6px;}
+
+.opts-wrap{padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.opt{padding:18px 10px;border-radius:14px;border:2.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;color:#fff;cursor:pointer;text-align:center;transition:all .15s;line-height:1.3;}
+.opt:active:not([disabled]){transform:scale(.95);}
+.opt.selected-correct{background:var(--green2);border-color:var(--green2);}
+.opt.selected-wrong{background:var(--red);border-color:var(--red);}
+.opt.reveal-correct{background:rgba(37,160,102,.3);border-color:var(--green2);}
+.opt[disabled]{cursor:default;}
+
+.tf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px;margin-bottom:12px;}
+.tf-btn{padding:28px 0;border-radius:16px;border:none;font-family:'Tajawal',sans-serif;font-size:22px;font-weight:900;cursor:pointer;transition:all .15s;}
+.tf-btn.tf-t{background:rgba(37,160,102,.2);color:var(--green2);border:2.5px solid var(--green2);}
+.tf-btn.tf-f{background:rgba(230,57,70,.2);color:var(--red);border:2.5px solid var(--red);}
+.tf-btn:active:not([disabled]){transform:scale(.95);}
+.tf-btn.correct-ans{background:var(--green2);color:#fff;border-color:var(--green2);}
+.tf-btn.wrong-ans{background:var(--red);color:#fff;border-color:var(--red);}
+.tf-btn[disabled]{cursor:default;opacity:.7;}
+
+.feedback{margin:0 14px 12px;padding:14px;border-radius:14px;text-align:center;display:none;font-size:15px;font-weight:700;}
+.feedback.ok{background:rgba(37,160,102,.25);color:var(--green2);display:block;}
+.feedback.nok{background:rgba(230,57,70,.25);color:var(--red);display:block;}
+
+.waiting-box{margin:0 14px;background:rgba(255,255,255,.07);border-radius:16px;padding:28px;text-align:center;color:rgba(255,255,255,.5);font-size:15px;line-height:1.8;}
+.pulse{animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+/* RESULTS */
+.results-host{padding:14px;}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;align-items:flex-end;margin:16px 0;}
+.pod{border-radius:12px 12px 0 0;text-align:center;padding:14px 8px 10px;color:#fff;}
+.pod .pod-rank{font-size:28px;margin-bottom:4px;}
+.pod .pod-name{font-size:13px;font-weight:700;margin-bottom:4px;}
+.pod .pod-pts{font-family:'Bebas Neue',sans-serif;font-size:36px;}
+.pod.first{background:var(--gold);color:var(--navy);height:160px;}
+.pod.second{background:#999;height:120px;}
+.pod.third{background:#b87333;height:90px;}
+.cert-bar{background:rgba(255,255,255,.08);border-radius:12px;padding:14px;text-align:center;font-size:12px;color:rgba(255,255,255,.6);line-height:1.8;}
+.cert-bar strong{color:var(--gold);display:block;font-size:15px;margin-bottom:4px;}
+
+/* PROGRESS */
+.prog-wrap{padding:0 14px 8px;}
+.prog-bar{height:5px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .4s;}
+.prog-label{font-size:11px;color:rgba(255,255,255,.5);text-align:center;margin-top:4px;}
+
+/* ROUND LABEL */
+.round-tab{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:10px;padding:6px 14px;font-size:13px;color:rgba(255,255,255,.8);margin:0 14px 10px;}
+
+/* ONLINE STATUS */
+.online-dot{width:8px;height:8px;border-radius:50%;background:#4caf50;display:inline-block;margin-left:6px;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.offline-dot{background:var(--red);animation:none;}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- CONNECTING OVERLAY -->
+<div id="connecting" style="display:flex;">
+  <div class="spinner"></div>
+  <div class="conn-text" id="conn-text">جارٍ الاتصال…</div>
+</div>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <div class="setup-logo">
+    <div class="ocp-badge">
+      <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#fff"/><text x="14" y="19" text-anchor="middle" font-family="Arial Black" font-size="9" fill="#1d7a4f" font-weight="900">OCP</text></svg>
+      <span>COLONIES DE VACANCES</span>
+    </div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:50px;color:#fff;line-height:1;">SUMMER CAMP 2026</div>
+    <p>كرة القدم · مدرسة للتربية المدنية والمواطنة</p>
+    <div class="gold-text">FNIDEQ · 01 JUILLET – 26 AOUT 2026</div>
+  </div>
+
+  <div class="setup-box">
+    <h2>🌐 إعداد الغرفة عبر الشبكة</h2>
+    <input class="setup-input" id="room-input" placeholder="رمز الغرفة (مثال: CAMP2026)" maxlength="12">
+    <button class="setup-btn primary" onclick="joinRoom()">انضم للغرفة / أنشئها</button>
+    <button class="setup-btn secondary" onclick="randomRoom()">🎲 غرفة عشوائية</button>
+    <div class="setup-note">
+      أدخل نفس رمز الغرفة على جميع الأجهزة<br>
+      سيتم مزامنة اللعبة تلقائياً عبر الإنترنت
+    </div>
+  </div>
+</div>
+
+<!-- MODE SELECT -->
+<div id="mode-select">
+  <div class="mode-room-badge">
+    <div class="room-lbl">رمز الغرفة</div>
+    <div class="room-id" id="display-room-id">----</div>
+    <div class="room-lbl" id="conn-status-label">
+      <span class="online-dot" id="status-dot"></span>
+      متصل
+    </div>
+  </div>
+
+  <div class="mode-cards">
+    <div class="mode-card host" onclick="enterHost()" style="grid-column:1/-1;">
+      <div class="mc-icon">🖥️</div>
+      <h3>الحاسوب الرئيسي — المضيف</h3>
+      <p>لوحة تحكم كاملة · عرض الأسئلة · متابعة الفرق الثلاث · النتائج الفورية</p>
+    </div>
+    <div class="mode-card team1" onclick="enterTeam(0)">
+      <div class="mc-icon">🔴</div>
+      <h3>الفريق الأحمر</h3>
+      <p>هاتف / حاسوب الفريق الأول</p>
+    </div>
+    <div class="mode-card team2" onclick="enterTeam(1)">
+      <div class="mc-icon">🟡</div>
+      <h3>الفريق الذهبي</h3>
+      <p>هاتف / حاسوب الفريق الثاني</p>
+    </div>
+    <div class="mode-card team3" onclick="enterTeam(2)" style="grid-column:1/-1;">
+      <div class="mc-icon">🟢</div>
+      <h3>الفريق الأخضر (الفيروزي)</h3>
+      <p>هاتف / حاسوب الفريق الثالث</p>
+    </div>
+  </div>
+  <div class="mode-note">افتح هذا الملف على 4 أجهزة · أدخل نفس رمز الغرفة · اختر دورك</div>
+  <button onclick="changeRoom()" style="background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.5);border-radius:10px;padding:8px 16px;font-family:'Tajawal',sans-serif;font-size:13px;cursor:pointer;">← تغيير الغرفة</button>
+</div>
+
+<!-- HOST VIEW -->
+<div id="host-view">
+  <div class="host-header">
+    <div class="logo-row">
+      <div class="ocp-dot"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1d7a4f"/><text x="12" y="16" text-anchor="middle" font-family="Arial Black" font-size="7.5" fill="#fff" font-weight="900">OCP</text></svg></div>
+      <h2>لوحة المضيف</h2>
+    </div>
+    <div class="host-room-chip" id="host-room-chip">----</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="status-pill" id="h-status">جاهز</div>
+      <button class="host-btn secondary" onclick="goHome()" style="padding:8px 14px;font-size:13px;">← خروج</button>
+    </div>
+  </div>
+
+  <div id="host-main">
+    <div class="scoreboard" id="scoreboard"></div>
+    <div style="padding:10px 14px 0;" id="host-round-info"></div>
+    <div class="host-q-panel" id="host-q-panel" style="display:none;">
+      <div class="q-num" id="h-qnum"></div>
+      <div class="q-txt" id="h-qtxt"></div>
+      <div class="answer-reveal" id="h-ans" style="display:none;"></div>
+    </div>
+    <div class="host-controls" id="host-controls"></div>
+    <div class="host-log" id="host-log"></div>
+  </div>
+
+  <div id="host-results" style="display:none;">
+    <div class="results-host">
+      <div style="text-align:center;padding:8px 0 14px;font-size:22px;font-weight:900;color:var(--gold);">النتائج النهائية</div>
+      <div class="podium" id="podium"></div>
+      <div class="cert-bar">
+        <strong>Summer Camp 2026 · مخيمات OCP · الفنيدق</strong>
+        كرة القدم مدرسة للتربية المدنية والمواطنة<br>
+        FOOTBALL · CIVISME · CITOYENNETÉ
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="host-btn primary" onclick="restartGame()">لعبة جديدة</button>
+        <button class="host-btn secondary" onclick="goHome()">الرئيسية</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM VIEW -->
+<div id="team-view">
+  <div class="team-header">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <button onclick="goHome()" style="background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-family:'Tajawal',sans-serif;font-size:13px;cursor:pointer;">← خروج</button>
+      <div style="font-size:11px;color:rgba(255,255,255,.4);">Summer Camp 2026 · <span id="team-room-chip" style="color:var(--gold);font-family:'Bebas Neue',sans-serif;letter-spacing:2px;"></span></div>
+    </div>
+    <div class="team-badge" id="t-badge">الفريق</div>
+    <div class="team-name-big" id="t-name">اسم الفريق</div>
+    <div class="team-pts-row">
+      <span class="pts" id="t-pts">0</span>
+      <span class="lbl">نقطة</span>
+    </div>
+  </div>
+  <div id="team-body"></div>
+</div>
+
+</div><!-- end #root -->
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ═══════════════════════════════════════════════════════
+//  ⚙️  إعداد Firebase
+//  انشئ مشروعاً مجانياً على https://console.firebase.google.com
+//  ثم استبدل القيم التالية بقيم مشروعك
+// ═══════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "YOUR_API_KEY",
+  authDomain:        "YOUR_PROJECT.firebaseapp.com",
+  databaseURL:       "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId:         "YOUR_PROJECT",
+  storageBucket:     "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId:             "YOUR_APP_ID"
+};
+// ═══════════════════════════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+window._fbSet = (path, val) => set(ref(db, path), val);
+window._fbOn  = (path, cb)  => onValue(ref(db, path), snap => cb(snap.val()));
+
+document.getElementById('conn-text').textContent = 'جارٍ الاتصال بـ Firebase…';
+
+// انتظر ثانية ثم اعرض شاشة الإعداد
+setTimeout(() => {
+  document.getElementById('connecting').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+}, 1200);
+
+</script>
+
+<script>
+// ══════════════════════════════════
+//  البيانات
+// ══════════════════════════════════
+const TEAMS=[
+  {name:"الفريق الأحمر",  cls:"t1", color:"#e63946"},
+  {name:"الفريق الذهبي",  cls:"t2", color:"#f5a623"},
+  {name:"الفريق الأخضر",  cls:"t3", color:"#00b9a8"}
+];
+
+const QUESTIONS=[
+  {r:"الجولة الأولى",  type:"mcq",e:"🇲🇦",q:"ما اسم المنتخب الوطني المغربي؟",              opts:["أسود الأطلس","أسود الصحراء","أسود الريف","الديوك"],         a:0, pts:10},
+  {r:"الجولة الأولى",  type:"mcq",e:"👕", q:"ما اللون الرئيسي لقميص المنتخب المغربي؟",     opts:["الأبيض","الأحمر","الأخضر","الأزرق"],                         a:1, pts:10},
+  {r:"الجولة الأولى",  type:"mcq",e:"👥", q:"كم لاعباً يلعب في كل فريق كرة القدم؟",         opts:["10","11","12","9"],                                          a:1, pts:10},
+  {r:"الجولة الثانية", type:"mcq",e:"🏟️",q:"ما اسم البطولة المغربية الأولى؟",              opts:["البطولة الاحترافية","الدوري الوطني","كأس العرش","البطولة الثانية"],a:0,pts:15},
+  {r:"الجولة الثانية", type:"mcq",e:"🌍",q:"في أي سنة وصل المغرب لنصف نهائي كأس العالم؟", opts:["2018","2022","2014","2026"],                                   a:1, pts:15},
+  {r:"الجولة الثانية", type:"mcq",e:"📍",q:"أين أقيم كأس العالم 2022؟",                   opts:["روسيا","البرازيل","قطر","فرنسا"],                              a:2, pts:15},
+  {r:"الجولة الثالثة", type:"tf", e:"🧤",q:"حارس المرمى يستطيع لمس الكرة بيده داخل منطقة الجزاء.", a:true,  pts:10},
+  {r:"الجولة الثالثة", type:"tf", e:"⏱️",q:"مدة مباراة كرة القدم الرسمية هي 30 دقيقة.",           a:false, pts:10},
+  {r:"الجولة الثالثة", type:"tf", e:"🟥",q:"البطاقة الحمراء تعني طرد اللاعب من المباراة.",          a:true,  pts:10},
+  {r:"الجولة الرابعة", type:"mcq",e:"⚡",q:"من هو صاحب رقم القميص 2 في المنتخب المغربي؟", opts:["أشرف حكيمي","ياسين بونو","يوسف النصيري","رومان سايس"],        a:0, pts:20},
+  {r:"الجولة الرابعة", type:"mcq",e:"🏙️",q:"في أي مدينة ينطلق Summer Camp 2026؟",         opts:["تطوان","الحسيمة","الفنيدق","مرتيل"],                          a:2, pts:20},
+  {r:"الجولة الخامسة", type:"mcq",e:"🔴",q:"ما لون البطاقة التي تعني الطرد النهائي؟",      opts:["الصفراء","الزرقاء","الحمراء","الخضراء"],                       a:2, pts:25},
+  {r:"الجولة الخامسة", type:"mcq",e:"🌍",q:"كم منتخباً سيشارك في كأس العالم 2026؟",        opts:["32","48","36","40"],                                          a:1, pts:25},
+  {r:"الجولة الخامسة", type:"tf", e:"📅",q:"Summer Camp 2026 تنظمه مخيمات OCP في الفنيدق.",        a:true,  pts:25},
+];
+
+const TOTAL = QUESTIONS.length;
+let myRole    = null;
+let myTeamIdx = null;
+let currentRoomId = null;
+let unsubscribe = null;   // دالة إلغاء الاستماع
+
+// ══════════════════════════════════
+//  الحالة الافتراضية
+// ══════════════════════════════════
+function defaultState(){
+  return { phase:'idle', qIdx:-1, scores:[0,0,0], corrects:[0,0,0], answers:{}, revealed:false, log:[] };
+}
+
+// ══════════════════════════════════
+//  قراءة / كتابة Firebase
+// ══════════════════════════════════
+let _cachedState = defaultState();
+
+function getState(){ return JSON.parse(JSON.stringify(_cachedState)); }
+
+function setState(s){
+  _cachedState = s;
+  if(!window._fbSet){ console.warn('Firebase غير جاهز'); return; }
+  window._fbSet('rooms/' + currentRoomId + '/state', s);
+}
+
+function listenState(){
+  if(!window._fbOn){ return; }
+  window._fbOn('rooms/' + currentRoomId + '/state', val => {
+    if(!val) return;
+    _cachedState = val;
+    if(myRole==='host') renderHost();
+    else if(myRole==='team') renderTeam();
+  });
+}
+
+// ══════════════════════════════════
+//  إعداد الغرفة
+// ══════════════════════════════════
+function randomRoom(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let id='';
+  for(let i=0;i<6;i++) id+=chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById('room-input').value = id;
+}
+
+function joinRoom(){
+  const val = document.getElementById('room-input').value.trim().toUpperCase();
+  if(!val){ alert('أدخل رمز الغرفة'); return; }
+  if(!window._fbSet){
+    alert('❌ لم يتم إعداد Firebase بعد.\n\nعدّل قيم firebaseConfig في الملف أولاً.');
+    return;
+  }
+  currentRoomId = val;
+  document.getElementById('display-room-id').textContent = val;
+  document.getElementById('host-room-chip').textContent  = val;
+  document.getElementById('team-room-chip').textContent  = val;
+  listenState();
+  showScreen('mode-select');
+}
+
+function changeRoom(){
+  currentRoomId = null;
+  myRole = null;
+  myTeamIdx = null;
+  showScreen('setup-screen');
+}
+
+// ══════════════════════════════════
+//  التنقل بين الشاشات
+// ══════════════════════════════════
+const SCREENS = ['setup-screen','mode-select','host-view','team-view'];
+function showScreen(id){
+  SCREENS.forEach(s => {
+    const el = document.getElementById(s);
+    if(s === id){
+      el.style.display = (s==='mode-select'||s==='setup-screen') ? 'flex' : 'flex';
+      el.style.flexDirection = 'column';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+function goHome(){
+  myRole=null; myTeamIdx=null;
+  showScreen('mode-select');
+}
+
+function enterHost(){
+  myRole='host';
+  showScreen('host-view');
+  renderHost();
+}
+
+function enterTeam(idx){
+  myRole='team'; myTeamIdx=idx;
+  const t = TEAMS[idx];
+  const badge = document.getElementById('t-badge');
+  badge.textContent = t.name;
+  badge.className = 'team-badge ' + t.cls;
+  document.getElementById('t-name').textContent = t.name;
+  showScreen('team-view');
+  renderTeam();
+}
+
+// ══════════════════════════════════
+//  منطق المضيف
+// ══════════════════════════════════
+function renderHost(){
+  const s = getState();
+  document.getElementById('h-status').textContent =
+    s.phase==='idle'     ? 'جاهز'        :
+    s.phase==='question' ? 'سؤال نشط'   :
+    s.phase==='revealed' ? 'تم الكشف'   : 'انتهت اللعبة';
+  renderScoreboard(s);
+
+  const mainEl = document.getElementById('host-main');
+  const resEl  = document.getElementById('host-results');
+  if(s.phase==='ended'){
+    mainEl.style.display='none';
+    resEl.style.display='block';
+    renderPodium(s);
+    return;
+  }
+  mainEl.style.display='block';
+  resEl.style.display='none';
+
+  const ri = document.getElementById('host-round-info');
+  if(s.qIdx>=0 && s.qIdx<TOTAL){
+    const q = QUESTIONS[s.qIdx];
+    ri.innerHTML=`<div class="round-tab">${q.r} · سؤال ${s.qIdx+1} من ${TOTAL} · <span style="color:var(--gold)">${q.pts} نقطة</span></div>`;
+    ri.innerHTML+=`<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(((s.qIdx+1)/TOTAL)*100)}%"></div></div><div class="prog-label">السؤال ${s.qIdx+1} / ${TOTAL}</div></div>`;
+  } else ri.innerHTML='';
+
+  const qp = document.getElementById('host-q-panel');
+  if(s.qIdx>=0 && s.qIdx<TOTAL){
+    qp.style.display='block';
+    const q = QUESTIONS[s.qIdx];
+    document.getElementById('h-qnum').textContent = `${q.e}  ${q.r}`;
+    document.getElementById('h-qtxt').textContent = q.q;
+    const hAns = document.getElementById('h-ans');
+    if(s.revealed){
+      hAns.style.display='block';
+      hAns.textContent = q.type==='tf'
+        ? 'الجواب الصحيح: ' + (q.a ? '✅ صح' : '❌ خطأ')
+        : 'الجواب الصحيح: ' + q.opts[q.a];
+    } else hAns.style.display='none';
+  } else qp.style.display='none';
+
+  const ctrl     = document.getElementById('host-controls');
+  const answers  = s.answers || {};
+  const answered = Object.keys(answers).length;
+
+  if(s.phase==='idle'){
+    ctrl.innerHTML=`<button class="host-btn primary" onclick="hostStart()" style="grid-column:1/-1;">ابدأ المسابقة ⚽</button>`;
+  } else if(s.phase==='question'){
+    ctrl.innerHTML=`
+      <button class="host-btn success" onclick="hostReveal()" ${answered===0?'disabled':''}>كشف الإجابة (${answered}/3 أجابوا)</button>
+      <button class="host-btn danger"  onclick="hostReveal()">كشف الآن</button>`;
+  } else if(s.phase==='revealed'){
+    const isLast = s.qIdx >= TOTAL-1;
+    ctrl.innerHTML=`<button class="host-btn primary" onclick="${isLast?'hostEnd()':'hostNext()'}" style="grid-column:1/-1;">${isLast?'عرض النتائج النهائية':'السؤال التالي →'}</button>`;
+  }
+
+  renderLog(s);
+}
+
+function renderScoreboard(s){
+  const el = document.getElementById('scoreboard');
+  const answers = s.answers || {};
+  el.innerHTML = TEAMS.map((t,i) => {
+    const answered = answers[i] !== undefined;
+    return `<div class="team-score-card ${t.cls}">
+      <div class="tsc-name">${t.name}</div>
+      <div class="tsc-pts">${s.scores[i]}</div>
+      <div class="tsc-correct">${s.corrects[i]} إجابة صحيحة</div>
+      <div class="tsc-status ${answered?'answered':'waiting'}">${answered?'أجاب ✓':'ينتظر...'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderLog(s){
+  const el = document.getElementById('host-log');
+  if(!s.log||!s.log.length){
+    el.innerHTML='<div class="log-item" style="color:rgba(255,255,255,.3)">سيظهر هنا سجل الإجابات</div>';
+    return;
+  }
+  el.innerHTML = s.log.slice(-8).reverse().map(l=>`<div class="log-item">${l}</div>`).join('');
+}
+
+function hostStart(){
+  const s = defaultState();
+  s.phase='question'; s.qIdx=0; s.log=[];
+  setState(s);
+}
+
+function hostReveal(){
+  const s = getState();
+  s.revealed=true; s.phase='revealed';
+  const q = QUESTIONS[s.qIdx];
+  if(!s.log) s.log=[];
+  if(!s.answers) s.answers={};
+  [0,1,2].forEach(i => {
+    if(s.answers[i] !== undefined){
+      const correct = (s.answers[i] === q.a);
+      if(correct){ s.scores[i]+=q.pts; s.corrects[i]++; }
+      s.log.push(`<span class="hi">${TEAMS[i].name}</span>: ${correct?'✅ صحيح (+'+q.pts+' نقطة)':'❌ خطأ'}`);
+    } else {
+      s.log.push(`<span class="hi">${TEAMS[i].name}</span>: لم يجب`);
+    }
+  });
+  setState(s);
+}
+
+function hostNext(){
+  const s = getState();
+  s.qIdx++; s.answers={}; s.revealed=false; s.phase='question';
+  setState(s);
+}
+
+function hostEnd(){
+  const s = getState();
+  s.phase='ended';
+  setState(s);
+}
+
+function restartGame(){
+  const s = defaultState();
+  setState(s);
+  document.getElementById('host-main').style.display='block';
+  document.getElementById('host-results').style.display='none';
+}
+
+function renderPodium(s){
+  const ranked = [0,1,2].map(i=>({idx:i,score:s.scores[i],correct:s.corrects[i]})).sort((a,b)=>b.score-a.score);
+  const el = document.getElementById('podium');
+  const order=[1,0,2];
+  const ranks=['🥇','🥈','🥉'];
+  const classes=['second','first','third'];
+  el.innerHTML = order.map(pos=>{
+    const t = ranked[pos];
+    return `<div class="pod ${classes[pos]}">
+      <div class="pod-rank">${ranks[pos]}</div>
+      <div class="pod-name">${TEAMS[t.idx].name}</div>
+      <div class="pod-pts">${t.score}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════
+//  منطق الفرق
+// ══════════════════════════════════
+function renderTeam(){
+  const s   = getState();
+  const i   = myTeamIdx;
+  const answers = s.answers || {};
+  document.getElementById('t-pts').textContent = s.scores[i] || 0;
+
+  const body = document.getElementById('team-body');
+  if(s.phase==='idle'){
+    body.innerHTML=`<div class="waiting-box"><div class="pulse" style="font-size:40px;margin-bottom:12px;">⚽</div><div>في انتظار المضيف لبدء المسابقة…<br><span style="font-size:12px;color:rgba(255,255,255,.35);">Summer Camp 2026 · OCP Fnideq</span></div></div>`;
+    return;
+  }
+  if(s.phase==='ended'){
+    const rank = [0,1,2].map(j=>({j,score:s.scores[j]})).sort((a,b)=>b.score-a.score).findIndex(x=>x.j===i)+1;
+    const medals=['🥇','🥈','🥉'];
+    body.innerHTML=`<div class="waiting-box"><div style="font-size:56px;margin-bottom:10px;">${medals[rank-1]}</div><div style="font-size:20px;font-weight:900;color:var(--gold);margin-bottom:8px;">المركز ${rank===1?'الأول':rank===2?'الثاني':'الثالث'}</div><div style="font-size:15px;color:#fff;">${s.scores[i]} نقطة · ${s.corrects[i]} إجابة صحيحة</div><div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:12px;">شكراً على المشاركة!</div></div>`;
+    return;
+  }
+
+  const q          = QUESTIONS[s.qIdx];
+  const myAnswered = answers[i] !== undefined;
+
+  let html = `<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(((s.qIdx+1)/TOTAL)*100)}%"></div></div><div class="prog-label">سؤال ${s.qIdx+1} / ${TOTAL} · <span style="color:var(--gold)">${q.pts} نقطة</span></div></div>`;
+  html += `<div class="q-card"><div class="q-num">${q.r}</div><div class="q-emoji">${q.e}</div><div class="q-text">${q.q}</div></div>`;
+
+  if(s.phase==='revealed'){
+    if(q.type==='mcq'){
+      html += `<div class="opts-wrap">${q.opts.map((o,oi)=>{
+        let cls='opt';
+        if(oi===q.a) cls+=' reveal-correct';
+        if(myAnswered && answers[i]===oi && oi!==q.a) cls+=' selected-wrong';
+        if(myAnswered && answers[i]===oi && oi===q.a) cls+=' selected-correct';
+        return`<button class="opt ${cls}" disabled>${o}</button>`;
+      }).join('')}</div>`;
+    } else {
+      html += `<div class="tf-row">
+        <button class="tf-btn tf-t ${q.a===true?'correct-ans':myAnswered&&answers[i]===true?'wrong-ans':''}" disabled>✅ صح</button>
+        <button class="tf-btn tf-f ${q.a===false?'correct-ans':myAnswered&&answers[i]===false?'wrong-ans':''}" disabled>❌ خطأ</button>
+      </div>`;
+    }
+    const isCorrect = myAnswered && (answers[i]===q.a);
+    const feedClass = myAnswered ? (isCorrect?'ok':'nok') : 'nok';
+    const feedMsg   = myAnswered ? (isCorrect?'أحسنت! إجابة صحيحة +'+q.pts+' نقطة':'إجابة خاطئة') : 'لم تجب على هذا السؤال';
+    html += `<div class="feedback ${feedClass}">${feedMsg}</div>`;
+  } else if(myAnswered){
+    html += `<div class="waiting-box"><div class="pulse" style="font-size:32px;margin-bottom:8px;">✅</div>تم تسجيل إجابتك<br>في انتظار باقي الفرق…</div>`;
+  } else {
+    if(q.type==='mcq'){
+      html += `<div class="opts-wrap">${q.opts.map((o,oi)=>`<button class="opt" onclick="teamAnswer(${oi})">${o}</button>`).join('')}</div>`;
+    } else {
+      html += `<div class="tf-row">
+        <button class="tf-btn tf-t" onclick="teamAnswer(true)">✅ صح</button>
+        <button class="tf-btn tf-f" onclick="teamAnswer(false)">❌ خطأ</button>
+      </div>`;
+    }
+  }
+  body.innerHTML = html;
+}
+
+function teamAnswer(ans){
+  const s = getState();
+  if(s.phase!=='question') return;
+  if(!s.answers) s.answers={};
+  if(s.answers[myTeamIdx] !== undefined) return;
+  s.answers[myTeamIdx] = ans;
+  if(!s.log) s.log=[];
+  s.log.push(`<span class="hi">${TEAMS[myTeamIdx].name}</span> أجاب`);
+  setState(s);
+  renderTeam();
+}
+
+// إخفاء شاشة الاتصال وعرض الإعداد إن لم يُحمَّل Firebase بعد ثانيتين
+setTimeout(()=>{
+  const c = document.getElementById('connecting');
+  if(c.style.display !== 'none'){
+    c.style.display='none';
+    document.getElementById('setup-screen').style.display='flex';
+  }
+}, 3000);
+</script>
+</body>
+</html>
